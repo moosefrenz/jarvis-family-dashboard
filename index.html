@@ -56,7 +56,30 @@
         window.webkitSpeechRecognition;
 
       if (!Recognition) {
-        speak("Speech recognition is not supported.");
+        
+function speak(message) {
+  document.getElementById("status").textContent = message;
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+
+    const voice = new SpeechSynthesisUtterance(message);
+    voice.lang = "en-CA";
+    voice.rate = 0.88;
+    voice.pitch = 0.75;
+
+    const voices = window.speechSynthesis.getVoices();
+    const maleVoice = voices.find(v =>
+      v.lang.toLowerCase().startsWith("en") &&
+      /male|english/i.test(v.name)
+    );
+
+    if (maleVoice) voice.voice = maleVoice;
+
+    window.speechSynthesis.speak(voice);
+  }
+}
+
         return;
       }
 
