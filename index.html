@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JARVIS Voice Assistant</title>
+  <style>
+    body {
+      background: #071426;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 35px 15px;
+    }
+    h1 { color: #42c8ff; font-size: 38px; }
+    p { font-size: 20px; }
+    button {
+      background: #087db5;
+      color: white;
+      border: 0;
+      border-radius: 14px;
+      padding: 22px 35px;
+      font-size: 23px;
+      margin: 15px;
+    }
+    #status { color: #42c8ff; }
+    #heard { color: #ffffff; }
+  </style>
+</head>
+<body>
+
+  <h1>J.A.R.V.I.S.</h1>
+  <p>Family Voice Assistant</p>
+
+  <button onclick="startListening()">🎙 TALK TO JARVIS</button>
+
+  <p id="status">JARVIS is ready.</p>
+  <p id="heard"></p>
+
+  <script>
+    function speak(message) {
+      document.getElementById("status").textContent = message;
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const voice = new SpeechSynthesisUtterance(message);
+        voice.lang = "en-CA";
+        voice.rate = 0.95;
+        window.speechSynthesis.speak(voice);
+      }
+    }
+
+    function startListening() {
+      const Recognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+      if (!Recognition) {
+        speak("Speech recognition is not supported.");
+        return;
+      }
+
+      const recognition = new Recognition();
+      recognition.lang = "en-CA";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      document.getElementById("status").textContent =
+        "JARVIS is listening...";
+
+      recognition.onresult = function(event) {
+        const result = event.results[0][0].transcript;
+
+        document.getElementById("heard").textContent =
+          "You said: " + result;
+
+        speak("I heard you say: " + result);
+      };
+
+      recognition.onerror = function(event) {
+        document.getElementById("status").textContent =
+          "Microphone error: " + event.error;
+      };
+
+      recognition.start();
+    }
+  </script>
+
+</body>
+</html>
