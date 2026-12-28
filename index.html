@@ -11,7 +11,7 @@
       color: white;
       font-family: Arial, sans-serif;
       text-align: center;
-      padding: 35px 15px;
+      padding: 30px 15px;
     }
 
     h1 {
@@ -21,7 +21,7 @@
     }
 
     p {
-      font-size: 20px;
+      font-size: 19px;
     }
 
     button {
@@ -29,9 +29,9 @@
       color: white;
       border: 0;
       border-radius: 14px;
-      padding: 22px 35px;
-      font-size: 23px;
-      margin: 15px;
+      padding: 18px 25px;
+      font-size: 19px;
+      margin: 10px;
     }
 
     #status {
@@ -40,6 +40,8 @@
 
     #heard {
       color: white;
+      font-size: 16px;
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
@@ -57,12 +59,16 @@
     🔊 TEST VOICE
   </button>
 
+  <button onclick="checkVoices()">
+    CHECK AVAILABLE VOICES
+  </button>
+
   <p id="status">JARVIS is ready.</p>
-  <p id="heard"></p>
+  <p id="heard">Voice information will appear here.</p>
 
   <script>
 
-    // JARVIS SPEAKING FUNCTION
+    // SPEAKING FUNCTION
     function speak(message) {
 
       document.getElementById("status").textContent = message;
@@ -73,7 +79,8 @@
 
       window.speechSynthesis.cancel();
 
-      const utterance = new SpeechSynthesisUtterance(message);
+      const utterance =
+        new SpeechSynthesisUtterance(message);
 
       utterance.lang = "en-US";
       utterance.rate = 0.88;
@@ -83,7 +90,7 @@
     }
 
 
-    // TEST JARVIS VOICE
+    // TEST VOICE
     function testVoice() {
 
       speak(
@@ -94,7 +101,42 @@
     }
 
 
-    // START VOICE RECOGNITION
+    // CHECK AVAILABLE BROWSER VOICES
+    function checkVoices() {
+
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("heard").textContent =
+          "Speech synthesis is not supported.";
+        return;
+      }
+
+      const voices =
+        window.speechSynthesis.getVoices();
+
+      if (voices.length === 0) {
+        document.getElementById("heard").textContent =
+          "No voices returned yet. Please tap this button again.";
+        return;
+      }
+
+      document.getElementById("heard").textContent =
+        voices.map(function(voice) {
+          return voice.name + " (" + voice.lang + ")";
+        }).join(" | ");
+
+    }
+
+
+    // LOAD VOICES WHEN AVAILABLE
+    if ("speechSynthesis" in window) {
+
+      window.speechSynthesis.onvoiceschanged =
+        checkVoices;
+
+    }
+
+
+    // START MICROPHONE
     function startListening() {
 
       const Recognition =
@@ -129,18 +171,10 @@
 
       };
 
-
       recognition.onerror = function(event) {
 
         document.getElementById("status").textContent =
           "Microphone error: " + event.error;
-
-      };
-
-
-      recognition.onend = function() {
-
-        // Listening stops after each command.
 
       };
 
