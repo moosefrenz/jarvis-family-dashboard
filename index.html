@@ -10,21 +10,25 @@
       color: white;
       font-family: Arial, sans-serif;
       text-align: center;
-      padding: 35px 15px;
+      padding: 30px 15px;
     }
     h1 { color: #42c8ff; font-size: 38px; }
     p { font-size: 20px; }
-    button {
+    button, select {
       background: #087db5;
       color: white;
       border: 0;
-      border-radius: 14px;
-      padding: 22px 35px;
-      font-size: 23px;
-      margin: 15px;
+      border-radius: 12px;
+      padding: 16px 22px;
+      font-size: 19px;
+      margin: 12px;
+    }
+    select {
+      background: #183653;
+      max-width: 95%;
     }
     #status { color: #42c8ff; }
-    #heard { color: #ffffff; }
+    #heard { color: white; }
   </style>
 </head>
 <body>
@@ -32,22 +36,82 @@
   <h1>J.A.R.V.I.S.</h1>
   <p>Family Voice Assistant</p>
 
+  <p>Choose JARVIS voice</p>
+  <select id="voiceSelect">
+    <option value="">Loading voices...</option>
+  </select>
+
+  <br>
+
   <button onclick="startListening()">🎙 TALK TO JARVIS</button>
+  <button onclick="testVoice()">TEST VOICE</button>
 
   <p id="status">JARVIS is ready.</p>
   <p id="heard"></p>
 
   <script>
+    let jarvisVoices = [];
+
+    function loadVoices() {
+      jarvisVoices = window.speechSynthesis.getVoices();
+
+      const selector = document.getElementById("voiceSelect");
+      selector.innerHTML = "";
+
+      const englishVoices = jarvisVoices.filter(v =>
+        v.lang && v.lang.toLowerCase().startsWith("en")
+      );
+
+      if (englishVoices.length === 0) {
+        selector.innerHTML =
+          '<option value="">No English voices found</option>';
+        return;
+      }
+
+      englishVoices.forEach((voice, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.textContent = voice.name + " (" + voice.lang + ")";
+        selector.appendChild(option);
+      });
+
+      // Prefer an English voice with a male designation if exposed.
+      const maleIndex = englishVoices.findIndex(v =>
+        /male/i.test(v.name)
+      );
+
+      selector.value = String(maleIndex >= 0 ? maleIndex : 0);
+    }
+
     function speak(message) {
       document.getElementById("status").textContent = message;
 
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const voice = new SpeechSynthesisUtterance(message);
-        voice.lang = "en-CA";
-        voice.rate = 0.95;
-        window.speechSynthesis.speak(voice);
+      if (!("speechSynthesis" in window)) return;
+
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(message);
+      utterance.lang = "en-CA";
+      utterance.rate = 0.88;
+      utterance.pitch = 0.75;
+
+      const selectedIndex =
+        document.getElementById("voiceSelect").value;
+
+      const englishVoices = jarvisVoices.filter(v =>
+        v.lang && v.lang.toLowerCase().startsWith("en")
+      );
+
+      if (selectedIndex !== "" && englishVoices[selectedIndex]) {
+        utterance.voice = englishVoices[selectedIndex];
+        utterance.lang = englishVoices[selectedIndex].lang;
       }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function testVoice() {
+      speak("Hello. I am JARVIS, your family voice assistant.");
     }
 
     function startListening() {
@@ -56,30 +120,7 @@
         window.webkitSpeechRecognition;
 
       if (!Recognition) {
-        
-function speak(message) {
-  document.getElementById("status").textContent = message;
-
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-
-    const voice = new SpeechSynthesisUtterance(message);
-    voice.lang = "en-CA";
-    voice.rate = 0.88;
-    voice.pitch = 0.75;
-
-    const voices = window.speechSynthesis.getVoices();
-    const maleVoice = voices.find(v =>
-      v.lang.toLowerCase().startsWith("en") &&
-      /male|english/i.test(v.name)
-    );
-
-    if (maleVoice) voice.voice = maleVoice;
-
-    window.speechSynthesis.speak(voice);
-  }
-}
-
+        speak("Speech recognition is not supported.");
         return;
       }
 
@@ -107,7 +148,12 @@ function speak(message) {
 
       recognition.start();
     }
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
   </script>
 
 </body>
-</html> 
+</html>
